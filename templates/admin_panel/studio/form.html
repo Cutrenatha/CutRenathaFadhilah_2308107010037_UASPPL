@@ -1,0 +1,179 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}{{ title }} - StudioHive Admin{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-wrapper{ width:100%; padding:0 0 2rem; }
+.form-layout{ background:#fff; border-radius:24px; overflow:hidden; border:1px solid #DDD6FE; box-shadow:0 15px 40px rgba(124,58,237,0.08),0 3px 12px rgba(0,0,0,0.04); }
+.form-header{ position:relative; overflow:hidden; padding:2.2rem 2rem; border-bottom:1px solid #E9D5FF; background:radial-gradient(circle at top right,rgba(168,85,247,0.25),transparent 30%),linear-gradient(135deg,#FFFFFF 0%,#F5EDFF 50%,#EEDBFF 100%); }
+.form-header::before{ content:''; position:absolute; top:-90px; right:-90px; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle,rgba(168,85,247,0.18),transparent 70%); }
+.form-header h4{ margin:0; font-size:1.8rem; font-weight:800; color:#111827; position:relative; z-index:2; }
+.form-header p{ margin:0.7rem 0 0; color:#6B7280; font-size:0.95rem; line-height:1.7; position:relative; z-index:2; }
+.form-body{ padding:2rem; background:linear-gradient(180deg,#FFFFFF 0%,#FBF7FF 100%); }
+.field-group{ margin-bottom:1.5rem; }
+.field-label{ display:flex; align-items:center; gap:8px; margin-bottom:0.75rem; font-size:0.92rem; font-weight:700; color:#374151; }
+.field-label i{ color:#8B5CF6; }
+.field-input{ width:100%; padding:15px 16px; border-radius:16px; border:1.5px solid #C4B5FD; background:linear-gradient(180deg,#FFFFFF 0%,#F3E8FF 100%); color:#111827; font-size:0.95rem; transition:0.2s ease; }
+.field-input::placeholder{ color:#9CA3AF; }
+.field-input:hover{ border-color:#A78BFA; }
+.field-input:focus{ outline:none; border-color:#8B5CF6; background:linear-gradient(180deg,#FFFFFF 0%,#E9D5FF 100%); box-shadow:0 0 0 5px rgba(139,92,246,0.14); }
+textarea.field-input{ min-height:140px; resize:vertical; }
+.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.field-hint{ margin-top:7px; font-size:0.8rem; color:#9CA3AF; }
+.field-error{ margin-top:6px; color:#EF4444; font-size:0.82rem; }
+.input-prefix-wrap{ position:relative; }
+.input-prefix{ position:absolute; left:16px; top:50%; transform:translateY(-50%); font-weight:700; color:#7C3AED; }
+.input-prefix-wrap .field-input{ padding-left:48px; }
+.upload-box{ position:relative; border:2px dashed #C4B5FD; border-radius:20px; padding:1.5rem; background:linear-gradient(180deg,#F8F2FF 0%,#FFFFFF 100%); transition:0.2s ease; }
+.upload-box:hover{ border-color:#8B5CF6; background:#F3E8FF; }
+.upload-box input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+.upload-content{ display:flex; align-items:center; gap:16px; }
+.upload-icon{ width:58px; height:58px; border-radius:18px; display:flex; align-items:center; justify-content:center; background:#EEDBFF; color:#7C3AED; font-size:24px; }
+.upload-text h6{ margin:0; font-size:0.95rem; font-weight:700; color:#374151; }
+.upload-text p{ margin:4px 0 0; font-size:0.82rem; color:#6B7280; }
+.current-image{ display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 14px; background:#F5F3FF; border-radius:12px; border:1px solid #DDD6FE; font-size:0.85rem; color:#7C3AED; }
+.current-image img{ width:40px; height:40px; object-fit:cover; border-radius:8px; }
+.check-wrapper{ display:flex; align-items:center; gap:12px; padding:1rem 1.1rem; border-radius:18px; border:1px solid #DDD6FE; background:linear-gradient(135deg,#F8F2FF 0%,#FFFFFF 100%); }
+.check-wrapper input{ width:18px; height:18px; accent-color:#7C3AED; }
+.check-wrapper label{ margin:0; font-size:0.9rem; color:#374151; }
+.form-footer{ display:flex; align-items:center; gap:14px; margin-top:2rem; padding-top:1.7rem; border-top:1px solid #F1F5F9; }
+.btn-save{ border:none; padding:13px 28px; border-radius:14px; background:linear-gradient(135deg,#7C3AED,#A855F7); color:#fff; font-weight:700; transition:0.2s ease; box-shadow:0 10px 24px rgba(124,58,237,0.18); }
+.btn-save:hover{ transform:translateY(-1px); }
+.btn-cancel{ padding:13px 24px; border-radius:14px; background:#F9FAFB; border:1px solid #E5E7EB; text-decoration:none; color:#374151; font-weight:600; }
+@media(max-width:768px){ .grid-2{ grid-template-columns:1fr; } .form-header{ padding:1.5rem; } .form-body{ padding:1.5rem; } .form-footer{ flex-direction:column; } .btn-save,.btn-cancel{ width:100%; text-align:center; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="form-layout">
+
+    <!-- HEADER -->
+    <div class="form-header">
+      <h4>{{ title }}</h4>
+      <p>Lengkapi informasi studio musik dengan data yang valid dan mudah dipahami pengguna.</p>
+    </div>
+
+    <!-- BODY -->
+    <div class="form-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- NAMA -->
+        <div class="field-group">
+          <label class="field-label">
+            <i class="ti ti-signature"></i> Nama Studio
+          </label>
+          <input type="text" name="name" class="field-input"
+            placeholder="Masukkan nama studio"
+            value="{{ form.name.value|default:'' }}">
+          {% if form.name.errors %}<div class="field-error">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+
+        <!-- GRID: GENRE + KAPASITAS -->
+        <div class="grid-2">
+
+          <!-- GENRE -->
+          <div class="field-group">
+            <label class="field-label">
+              <i class="ti ti-music"></i> Genre Musik
+            </label>
+            <select name="genre" class="field-input">
+              <option value="">Pilih genre</option>
+              {% for val, label in form.genre.field.choices %}
+                {% if val %}
+                <option value="{{ val }}" {% if form.genre.value == val %}selected{% endif %}>{{ label }}</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+            {% if form.genre.errors %}<div class="field-error">{{ form.genre.errors.0 }}</div>{% endif %}
+          </div>
+
+          <!-- KAPASITAS -->
+          <div class="field-group">
+            <label class="field-label">
+              <i class="ti ti-users"></i> Kapasitas
+            </label>
+            <input type="number" name="capacity" class="field-input"
+              placeholder="Contoh: 5"
+              value="{{ form.capacity.value|default:'' }}">
+            {% if form.capacity.errors %}<div class="field-error">{{ form.capacity.errors.0 }}</div>{% endif %}
+          </div>
+
+        </div>
+
+        <!-- HARGA -->
+        <div class="field-group">
+          <label class="field-label">
+            <i class="ti ti-cash"></i> Harga per Jam
+          </label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">Rp</span>
+            <input type="number" name="price_per_hour" class="field-input"
+              placeholder="150000"
+              value="{{ form.price_per_hour.value|default:'' }}">
+          </div>
+          <div class="field-hint">Gunakan angka tanpa titik atau koma.</div>
+          {% if form.price_per_hour.errors %}<div class="field-error">{{ form.price_per_hour.errors.0 }}</div>{% endif %}
+        </div>
+
+        <!-- DESKRIPSI -->
+        <div class="field-group">
+          <label class="field-label">
+            <i class="ti ti-file-description"></i> Deskripsi Studio
+          </label>
+          <textarea name="description" class="field-input"
+            placeholder="Tulis deskripsi studio...">{{ form.description.value|default:'' }}</textarea>
+          {% if form.description.errors %}<div class="field-error">{{ form.description.errors.0 }}</div>{% endif %}
+        </div>
+
+              <!-- FOTO -->
+        <div class="field-group">
+          <label class="field-label">
+            <i class="ti ti-photo"></i> Foto Studio
+          </label>
+
+          {% if studio.image %}
+          <div class="current-image">
+            <img src="{{ studio.image.url }}" alt="foto studio">
+            <span>Foto saat ini: <strong>{{ studio.image.name }}</strong> — upload baru untuk mengganti</span>
+          </div>
+          <div class="upload-box" style="margin-top:10px;">
+          {% else %}
+          <div class="upload-box">
+          {% endif %}
+            <input type="file" name="image" accept="image/*">
+            <div class="upload-content">
+              <div class="upload-icon"><i class="ti ti-photo-plus"></i></div>
+              <div class="upload-text">
+                <h6>Upload foto studio</h6>
+                <p>Format JPG atau PNG maksimal 5MB</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- STATUS -->
+        <div class="field-group">
+          <div class="check-wrapper">
+            <input type="checkbox" name="is_active" id="is_active"
+              {% if form.is_active.value %}checked{% endif %}>
+            <label for="is_active">Studio aktif dan dapat ditampilkan</label>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="form-footer">
+          <button type="submit" class="btn-save">Simpan Data</button>
+          <a href="{% url 'admin_studio_list' %}" class="btn-cancel">Kembali</a>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

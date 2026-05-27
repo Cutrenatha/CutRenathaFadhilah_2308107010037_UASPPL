@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ studio.name }} - StudioHive{% endblock %}
+{% block extra_css %}
+<style>
+  .studio-hero { background: linear-gradient(135deg,rgba(108,59,255,0.2),rgba(255,59,122,0.1)); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; margin-bottom: 2rem; }
+  .slot-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; }
+  .slot-card:hover { background: rgba(108,59,255,0.1); border-color: rgba(108,59,255,0.4); }
+  .date-group { font-weight: 700; color: #A78BFA; margin: 1.5rem 0 0.75rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <a href="{% url 'home' %}" style="color:var(--text-muted);font-size:0.9rem;"><i class="fas fa-arrow-left me-2"></i>Kembali</a>
+  <div class="studio-hero mt-4">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <span class="badge-genre mb-2 d-inline-block">{{ studio.get_genre_display }}</span>
+        <h1 style="font-weight:800;font-size:2.5rem;">{{ studio.name }}</h1>
+        <p style="color:var(--text-muted);font-size:1rem;">{{ studio.description }}</p>
+        <div class="d-flex gap-4 mt-3">
+          <div><span style="color:#A78BFA;font-size:1.5rem;font-weight:800;">Rp {{ studio.price_per_hour|floatformat:0 }}</span><span style="color:var(--text-muted);font-size:0.85rem;">/jam</span></div>
+          <div style="color:var(--text-muted);"><i class="fas fa-users me-1"></i>{{ studio.capacity }} orang</div>
+        </div>
+      </div>
+      {% if studio.image %}
+      <div class="col-md-4"><img src="{{ studio.image.url }}" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover;"></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <h4 style="font-weight:700;margin-bottom:1rem;">Pilih Slot Waktu</h4>
+  {% if timeslots %}
+    {% regroup timeslots by date as slots_by_date %}
+    {% for date_group in slots_by_date %}
+      <div class="date-group">📅 {{ date_group.grouper }}</div>
+      <div class="d-flex flex-column gap-2">
+        {% for slot in date_group.list %}
+        <div class="slot-card">
+          <div>
+            <span style="font-weight:600;">{{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</span>
+            <span style="color:var(--text-muted);font-size:0.85rem;margin-left:12px;"><i class="fas fa-clock me-1"></i>Tersedia</span>
+          </div>
+          <a href="{% url 'booking_create' slot.pk %}" class="btn-book" style="padding:7px 18px;font-size:0.85rem;">Booking</a>
+        </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="text-center py-5" style="color:var(--text-muted);"><div style="font-size:3rem;">📅</div><p class="mt-2">Belum ada slot waktu tersedia untuk studio ini.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

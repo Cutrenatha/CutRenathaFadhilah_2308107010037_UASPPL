@@ -1,0 +1,56 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Dashboard - StudioHive Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center gap-3">
+      <div class="stat-icon" style="background:#EDE9FE;"><i class="fas fa-music" style="color:#6C3BFF;"></i></div>
+      <div><div style="font-size:0.8rem;color:#6B7280;font-weight:500;">Total Studio</div><div style="font-size:1.8rem;font-weight:800;color:#111;">{{ total_studios }}</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center gap-3">
+      <div class="stat-icon" style="background:#DBEAFE;"><i class="fas fa-calendar-alt" style="color:#3B82F6;"></i></div>
+      <div><div style="font-size:0.8rem;color:#6B7280;font-weight:500;">Total Slot</div><div style="font-size:1.8rem;font-weight:800;color:#111;">{{ total_slots }}</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center gap-3">
+      <div class="stat-icon" style="background:#D1FAE5;"><i class="fas fa-ticket-alt" style="color:#10B981;"></i></div>
+      <div><div style="font-size:0.8rem;color:#6B7280;font-weight:500;">Total Booking</div><div style="font-size:1.8rem;font-weight:800;color:#111;">{{ total_bookings }}</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center gap-3">
+      <div class="stat-icon" style="background:#FEF3C7;"><i class="fas fa-clock" style="color:#F59E0B;"></i></div>
+      <div><div style="font-size:0.8rem;color:#6B7280;font-weight:500;">Pending</div><div style="font-size:1.8rem;font-weight:800;color:#111;">{{ pending_bookings }}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Booking Terbaru</span>
+    <a href="{% url 'admin_booking_list' %}" class="btn btn-sm btn-primary">Lihat Semua</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead><tr><th>Nama</th><th>Studio</th><th>Jadwal</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for b in recent_bookings %}
+        <tr>
+          <td><strong>{{ b.name }}</strong><br><span style="font-size:0.8rem;color:#9CA3AF;">{{ b.email }}</span></td>
+          <td>{{ b.timeslot.studio.name }}</td>
+          <td>{{ b.timeslot.date }}<br><span style="font-size:0.8rem;color:#9CA3AF;">{{ b.timeslot.start_time|time:"H:i" }}-{{ b.timeslot.end_time|time:"H:i" }}</span></td>
+          <td><span class="badge badge-{{ b.status }} px-2 py-1 rounded-pill" style="font-size:0.8rem;">{{ b.get_status_display }}</span></td>
+          <td><a href="{% url 'admin_booking_detail' b.pk %}" class="btn btn-sm btn-outline-primary" style="border-radius:6px;">Detail</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4" style="color:#9CA3AF;">Belum ada booking</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

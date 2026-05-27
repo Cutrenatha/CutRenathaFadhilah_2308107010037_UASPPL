@@ -1,0 +1,38 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Booking - StudioHive Admin{% endblock %}
+{% block page_title %}Manajemen Booking{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'admin_booking_list' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}" style="border-radius:20px;">Semua</a>
+  <a href="?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-warning{% else %}btn-outline-secondary{% endif %}" style="border-radius:20px;">Menunggu</a>
+  <a href="?status=confirmed" class="btn btn-sm {% if status_filter == 'confirmed' %}btn-success{% else %}btn-outline-secondary{% endif %}" style="border-radius:20px;">Dikonfirmasi</a>
+  <a href="?status=done" class="btn btn-sm {% if status_filter == 'done' %}btn-info{% else %}btn-outline-secondary{% endif %}" style="border-radius:20px;">Selesai</a>
+  <a href="?status=cancelled" class="btn btn-sm {% if status_filter == 'cancelled' %}btn-danger{% else %}btn-outline-secondary{% endif %}" style="border-radius:20px;">Dibatalkan</a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Pemesan</th><th>Studio</th><th>Jadwal</th><th>Status</th><th>Tanggal Booking</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><strong>{{ b.name }}</strong><br><span style="font-size:0.8rem;color:#9CA3AF;">{{ b.phone }}</span></td>
+          <td>{{ b.timeslot.studio.name }}</td>
+          <td>{{ b.timeslot.date }}<br><span style="font-size:0.8rem;color:#9CA3AF;">{{ b.timeslot.start_time|time:"H:i" }}-{{ b.timeslot.end_time|time:"H:i" }}</span></td>
+          <td><span class="badge badge-{{ b.status }} px-2 py-1 rounded-pill" style="font-size:0.8rem;">{{ b.get_status_display }}</span></td>
+          <td style="font-size:0.85rem;color:#9CA3AF;">{{ b.created_at|date:"d M Y" }}</td>
+          <td class="d-flex gap-2">
+            <a href="{% url 'admin_booking_detail' b.pk %}" class="btn btn-sm btn-outline-primary" style="border-radius:6px;">Detail</a>
+            <a href="{% url 'admin_booking_delete' b.pk %}" class="btn btn-sm btn-outline-danger" style="border-radius:6px;"><i class="fas fa-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4" style="color:#9CA3AF;">Belum ada booking.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

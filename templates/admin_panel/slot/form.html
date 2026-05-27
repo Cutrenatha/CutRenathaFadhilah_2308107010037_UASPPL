@@ -1,0 +1,122 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ title }} - StudioHive Admin{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-wrapper{ width:100%; padding-bottom:2rem; }
+.form-card{ width:100%; background:#fff; border-radius:28px; overflow:hidden; border:1px solid #E9DFFF; box-shadow:0 18px 45px rgba(124,58,237,0.08),0 4px 14px rgba(0,0,0,0.04); }
+.form-card-header{ position:relative; overflow:hidden; padding:2.2rem 2.4rem; border-bottom:1px solid #EEE6FF; background:radial-gradient(circle at top right,rgba(168,85,247,0.24),transparent 30%),linear-gradient(135deg,#FCF8FF 0%,#F5EEFF 45%,#EEDCFF 100%); }
+.form-card-header::before{ content:''; position:absolute; width:240px; height:240px; border-radius:50%; top:-100px; right:-80px; background:radial-gradient(circle,rgba(168,85,247,0.22),transparent 70%); }
+.form-card-header h4{ margin:0; font-size:2rem; font-weight:800; letter-spacing:-0.04em; color:#111827; position:relative; z-index:2; }
+.form-card-header p{ margin:0.7rem 0 0; font-size:1rem; line-height:1.7; color:#6B7280; position:relative; z-index:2; }
+.form-card-body{ padding:2.2rem; background:#fff; }
+.info-box{ background:linear-gradient(135deg,#FCFAFF 0%,#F5EEFF 100%); border:1px solid #E7D8FF; color:#7C3AED; border-radius:18px; padding:15px 18px; font-size:0.9rem; font-weight:500; margin-bottom:1.7rem; }
+.field-group{ margin-bottom:1.6rem; }
+.field-label{ display:flex; align-items:center; gap:8px; margin-bottom:0.75rem; font-size:0.92rem; font-weight:700; color:#374151; }
+.field-label i{ color:#8B5CF6; }
+.field-input{ width:100%; padding:15px 16px; border-radius:16px; border:1.5px solid #DCCBFF; background:linear-gradient(180deg,#FFFFFF 0%,#FAF5FF 100%); color:#111827; font-size:0.95rem; transition:all .2s ease; }
+.field-input:hover{ border-color:#C9AEFF; }
+.field-input:focus{ outline:none; border-color:#8B5CF6; background:#fff; box-shadow:0 0 0 5px rgba(139,92,246,0.10); }
+.field-error{ margin-top:7px; color:#EF4444; font-size:0.82rem; font-weight:500; }
+.row-2{ display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+.check-wrap{ display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:18px; border:1px solid #E9DFFF; background:linear-gradient(135deg,#FCFAFF 0%,#FFFFFF 100%); }
+.check-wrap input[type=checkbox]{ width:18px; height:18px; accent-color:#7C3AED; cursor:pointer; }
+.check-wrap label{ margin:0; font-size:0.94rem; font-weight:500; color:#374151; cursor:pointer; }
+.form-divider{ border:none; border-top:1px solid #F1F1F4; margin:2rem 0 1.5rem; }
+.button-group{ display:flex; align-items:center; gap:14px; }
+.btn-save{ border:none; padding:14px 30px; border-radius:16px; background:linear-gradient(135deg,#7C3AED 0%,#A855F7 100%); color:#fff; font-size:0.95rem; font-weight:700; box-shadow:0 10px 22px rgba(124,58,237,0.18); transition:.2s ease; cursor:pointer; }
+.btn-save:hover{ transform:translateY(-1px); }
+.btn-cancel{ text-decoration:none; padding:14px 24px; border-radius:16px; background:#F9FAFB; border:1px solid #E5E7EB; color:#6B7280; font-size:0.95rem; font-weight:700; }
+.btn-cancel:hover{ background:#F3F4F6; color:#111827; }
+@media(max-width:768px){ .row-2{ grid-template-columns:1fr; } .form-card-header{ padding:1.6rem; } .form-card-body{ padding:1.5rem; } .button-group{ flex-direction:column; align-items:stretch; } .btn-save,.btn-cancel{ width:100%; text-align:center; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+  <div class="form-card">
+
+    <!-- HEADER -->
+    <div class="form-card-header">
+      <h4>{{ title }}</h4>
+      <p>Atur jadwal ketersediaan studio untuk booking.</p>
+    </div>
+
+    <!-- BODY -->
+    <div class="form-card-body">
+
+      <div class="info-box">
+        Pastikan slot waktu tidak bertabrakan dengan slot lain di studio yang sama.
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- STUDIO -->
+        <div class="field-group">
+          <label class="field-label">
+            <i class="ti ti-building"></i> Studio
+          </label>
+          <select name="studio" class="field-input">
+            <option value="">-- Pilih Studio --</option>
+            {% for studio_obj in form.studio.field.queryset %}
+            <option value="{{ studio_obj.pk }}" {% if form.studio.value == studio_obj.pk %}selected{% endif %}>
+              {{ studio_obj.name }}
+            </option>
+            {% endfor %}
+          </select>
+          {% if form.studio.errors %}<div class="field-error">{{ form.studio.errors.0 }}</div>{% endif %}
+        </div>
+
+        <!-- TANGGAL -->
+        <div class="field-group">
+          <label class="field-label">
+            <i class="ti ti-calendar"></i> Tanggal
+          </label>
+          <input type="date" name="date" class="field-input"
+            value="{{ form.date.value|date:'Y-m-d'|default:'' }}">
+          {% if form.date.errors %}<div class="field-error">{{ form.date.errors.0 }}</div>{% endif %}
+        </div>
+
+        <!-- JAM -->
+        <div class="row-2">
+          <div class="field-group">
+            <label class="field-label">
+              <i class="ti ti-clock"></i> Jam Mulai
+            </label>
+            <input type="time" name="start_time" class="field-input"
+              value="{{ form.start_time.value|time:'H:i'|default:'' }}">
+            {% if form.start_time.errors %}<div class="field-error">{{ form.start_time.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="field-group">
+            <label class="field-label">
+              <i class="ti ti-clock-off"></i> Jam Selesai
+            </label>
+            <input type="time" name="end_time" class="field-input"
+              value="{{ form.end_time.value|time:'H:i'|default:'' }}">
+            {% if form.end_time.errors %}<div class="field-error">{{ form.end_time.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="field-group">
+          <div class="check-wrap">
+            <input type="checkbox" name="is_available" id="is_available"
+              {% if form.is_available.value %}checked{% endif %}>
+            <label for="is_available">Slot tersedia untuk dibooking</label>
+          </div>
+        </div>
+
+        <hr class="form-divider">
+
+        <div class="button-group">
+          <button type="submit" class="btn-save">💾 Simpan Slot</button>
+          <a href="{% url 'admin_slot_list' %}" class="btn-cancel">Batal</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

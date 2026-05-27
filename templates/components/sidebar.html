@@ -1,0 +1,27 @@
+<div class="sidebar">
+  <div class="sidebar-brand">🎸 StudioHive</div>
+  <div class="sidebar-menu">
+    <div class="menu-label">Menu</div>
+    <a href="{% url 'dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="fas fa-home"></i> Dashboard
+    </a>
+    <div class="menu-label">Manajemen</div>
+    <a href="{% url 'admin_studio_list' %}" class="menu-item {% if 'studio' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-music"></i> Studio
+    </a>
+    <a href="{% url 'admin_slot_list' %}" class="menu-item {% if 'slot' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-calendar-alt"></i> Slot Waktu
+    </a>
+    <a href="{% url 'admin_booking_list' %}" class="menu-item {% if 'booking' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-ticket-alt"></i> Booking
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <div style="color: rgba(255,255,255,0.5); font-size: 0.8rem; margin-bottom: 8px;">
+      <i class="fas fa-user me-2"></i>{{ request.user.username }}
+    </div>
+    <a href="{% url 'admin_logout' %}" style="color: #FF3B7A; font-size: 0.85rem; text-decoration:none;">
+      <i class="fas fa-sign-out-alt me-2"></i>Logout
+    </a>
+  </div>
+</div>

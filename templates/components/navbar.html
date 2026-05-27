@@ -1,0 +1,27 @@
+<nav class="navbar-custom">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between">
+      <a class="navbar-brand" href="{% url 'home' %}">🎸 StudioHive</a>
+      <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'home' %}" class="nav-link d-none d-md-block">Beranda</a>
+        <a href="{% url 'about' %}" class="nav-link d-none d-md-block">Tentang</a>
+                <a class="nav-link" href="{% url 'booking_check' %}">
+          <i class=""></i>Cek Booking
+        </a>
+        {% if user.is_authenticated %}
+        {% else %}
+          <a href="#studios" class="btn-book">Booking Sekarang</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-3">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+</div>
